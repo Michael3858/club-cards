@@ -65,7 +65,7 @@
   .stage { position: relative; aspect-ratio: 16 / 9; min-width: 620px; background: var(--bg); border-radius: 12px; overflow: hidden; }
   .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 
-  .el { position: absolute; transform: translate(-50%, -50%); white-space: pre-line; text-align: center; line-height: 1.35;
+  .el { position: absolute; transform: translate(-50%, -50%); white-space: pre-line; text-align: center; line-height: 1.35; width: max-content;
         transition: left .7s ease, top .7s ease, opacity .45s ease, background-color .45s, color .45s, border-color .45s; }
   .zone { border: 2px dashed var(--line); border-radius: 1em; background: var(--zone); color: var(--muted); font-weight: 700;
           display: flex; align-items: flex-start; justify-content: center; padding-top: .45em; font-size: .95em; }
@@ -76,6 +76,9 @@
   .node.feat { background: var(--feat); box-shadow: 0 0 0 2px var(--feat); }
   .node.ghost { background: var(--surface); color: var(--muted); box-shadow: 0 0 0 2px var(--muted); border-style: dashed; }
   .node.squash { background: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
+  .node.good { background: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
+  .node.bad { background: var(--bad); box-shadow: 0 0 0 2px var(--bad); }
+  .node.test { background: var(--head); box-shadow: 0 0 0 4px var(--head); }
   .tag { padding: .15em .65em; border-radius: 999px; background: var(--main); color: #fff; font: 700 .78em var(--font-mono); }
   .tag.feat { background: var(--feat); }
   .tag.head { background: var(--head); }
@@ -138,7 +141,7 @@
 <div class="wrap">
   <header>
     <h1>Git 動畫圖解</h1>
-    <p>章節順序跟講義一樣，上到哪一段就打開對應的章節。每一章用「上一步／下一步」看指令背後發生了什麼，鍵盤左右鍵也可以翻頁。</p>
+    <p>章節順序跟講義一樣：1～11 章是第一堂，12～15 章是第二堂（上線日事故）。上到哪一段就打開對應的章節。每一章用「上一步／下一步」看指令背後發生了什麼，鍵盤左右鍵也可以翻頁。</p>
   </header>
 
   <nav class="chapters" id="chapters" aria-label="章節"></nav>
@@ -536,6 +539,51 @@ const CH = [
   ]
 },
 {
+  id: 'behind', nav: '分支落後 main',
+  ref: '講義 3 Step 12、講義 5',
+  title: '分支落後 main：merge 還是 rebase',
+  lead: '你在 feature 上開發的時候，別人一直把東西合併進 main。不用切回 main，在 feature 上把最新的 main 接進來就好。',
+  els: {
+    m1: { type: 'node', t: 'M1' }, m2: { type: 'node', t: 'M2' }, a: { type: 'node', c: 'ghost', t: 'A' }, b: { type: 'node', c: 'ghost', t: 'B' },
+    f1: { type: 'node', c: 'feat', t: 'F1' }, f2: { type: 'node', c: 'feat', t: 'F2' }, g: { type: 'node', c: 'feat', t: 'G' },
+    r1: { type: 'node', c: 'feat', t: "F1'" }, r2: { type: 'node', c: 'feat', t: "F2'" },
+    tu: { type: 'tag', c: 'ghost', t: 'upstream/main' }, tf: { type: 'tag', c: 'feat', t: 'feature' }, th: { type: 'tag', c: 'head', t: 'HEAD' },
+    n1: { type: 'note' }, n2: { type: 'note' }
+  },
+  steps: [
+    { cmd: 'git switch -c feature', say: '你從 M2 開了 feature 分支，做了 F1、F2 兩筆 commit。',
+      set: { m1: { x: 110, y: 170 }, m2: { x: 230, y: 170 }, f1: { x: 350, y: 290 }, f2: { x: 470, y: 290 }, tf: { x: 470, y: 340 }, th: { x: 470, y: 378 } },
+      ln: { l1: { a: [128, 170], b: [212, 170], o: 1, c: 'main' }, l2: { a: [244, 182], b: [336, 278], o: 1, c: 'feat' }, l3: { a: [368, 290], b: [452, 290], o: 1, c: 'feat' } } },
+    { cmd: '# 這段時間，別人的 PR 被合併了', say: '同一段時間，別人的 PR 被合併，GitHub 上的 main 多了 A、B。<b>你的電腦還不知道</b>，所以畫成虛線。',
+      set: { a: { x: 350, y: 170 }, b: { x: 470, y: 170 }, n1: { x: 600, y: 170, t: '只在 GitHub 上', c: '' } },
+      ln: { l4: { a: [248, 170], b: [332, 170], o: 1, c: 'dash' }, l5: { a: [368, 170], b: [452, 170], o: 1, c: 'dash' } } },
+    { cmd: 'git fetch upstream', say: '<code>fetch</code>：把 A、B <b>下載</b>到你電腦，夾上 <code>upstream/main</code> 書籤。你的 feature 和你的檔案<b>都沒有變</b>，所以可以先看看別人改了什麼：<code>git log HEAD..upstream/main</code>。',
+      set: { a: { c: '' }, b: { c: '' }, tu: { x: 470, y: 125 }, n1: { t: '下載了，但還沒合併', c: '' } },
+      ln: { l4: { c: 'main' }, l5: { c: 'main' } } },
+    { cmd: 'git merge upstream/main', say: '<b>做法 A：merge</b>。在 feature 上把 upstream/main 合併進來，多一筆合併 commit G，它有<b>兩個上一筆</b>：你的 F2 和別人的 B。feature 現在包含所有最新的東西了。',
+      set: { g: { x: 600, y: 290 }, tf: { x: 600 }, th: { x: 600 }, n1: { o: 0 } },
+      ln: { l6: { a: [488, 290], b: [582, 290], o: 1, c: 'feat' }, l7: { a: [486, 182], b: [586, 278], o: 1, c: 'feat' } } },
+    { cmd: '# 如果 A、B 跟你改到同一個地方\ngit merge upstream/main   # CONFLICT', say: '如果 A、B 跟你的 F1、F2 改到同一個地方，merge 會停在一半，出現 <b>CONFLICT</b>。照平常的方法解：改檔案、刪標記、<code>git add .</code>、<code>git commit</code>，G 才會產生。解到一半亂了就 <code>git merge --abort</code>。',
+      set: { n2: { x: 230, y: 400, t: '有衝突：解完 add + commit 才會產生 G', c: 'bad' } } },
+    { cmd: 'git pull upstream main', say: '上面的 <code>fetch</code> + <code>merge</code> 兩步，可以用 <code>git pull upstream main</code> 一次做完。想先看看別人改了什麼，才分開做。',
+      set: { n2: { t: 'pull = fetch + merge', c: 'ok' } } },
+    { cmd: '# 倒回 merge 之前，看另一種做法\ngit rebase upstream/main', say: '<b>做法 B：rebase</b>。把你的 F1、F2 <b>重新接在 B 後面</b>，變成新的 F1’、F2’。歷史變成一直線，沒有合併 commit。',
+      set: { g: { o: 0 }, f1: { c: 'ghost' }, f2: { c: 'ghost' }, r1: { x: 590, y: 290 }, r2: { x: 710, y: 290 }, tf: { x: 710 }, th: { x: 710 }, n2: { o: 0 } },
+      ln: { l6: { o: 0 }, l7: { o: 0 }, l2: { c: 'dash' }, l3: { c: 'dash' }, l8: { a: [486, 182], b: [576, 278], o: 1, c: 'feat' }, l9: { a: [608, 290], b: [692, 290], o: 1, c: 'feat' } } },
+    { cmd: 'git push --force-with-lease', say: 'F1’、F2’ 是<b>新的 commit</b>（編號不一樣）。如果 F1、F2 已經 push 過，遠端還是舊的那兩筆，一般的 push 會被拒絕，要用 <code>--force-with-lease</code> 覆蓋。所以 rebase <b>只能用在只有你自己在用的分支</b>。',
+      set: { n2: { o: 1, x: 400, y: 410, t: 'rebase 會改寫歷史：只用在自己的分支', c: 'bad' } } },
+    { cmd: '', say: '<b>怎麼選</b>：新手和多人共用的分支用 <b>merge</b>，最安全。我們的 PR 是用 Squash 合併，最後在 main 上都會變成一筆，所以 merge 留下的分岔沒關係。至於什麼時候要切回 main 去 pull？是<b>開新分支之前</b>。',
+      set: { n2: { t: '平常用 merge；開新分支前才切回 main pull', c: 'ok' } } }
+  ],
+  points: [
+    '不用切回 main：在 feature 上 <code>git pull upstream main</code>（= fetch + merge）',
+    '先 commit 或 stash 手上的修改，pull 才不會被擋',
+    '想先看別人改了什麼：<code>git fetch</code> → <code>git log HEAD..upstream/main</code> → <code>git merge</code>',
+    'merge 安全、不改寫歷史；rebase 歷史乾淨，但只能用在自己的分支，推的時候要 <code>--force-with-lease</code>',
+    '每天開工前同步一次，分支落後越久，衝突越多'
+  ]
+},
+{
   id: 'squash', nav: 'PR 與 Squash',
   ref: '講義 3 Step 10～12',
   title: 'PR、Squash 合併，以及為什麼要用 -D 刪分支',
@@ -625,6 +673,164 @@ const CH = [
     '<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> 那段是你的，<code>=======</code> 下面是別人的',
     '解法：決定要留什麼 → 刪掉三種標記 → <code>git add</code> → <code>git commit</code>',
     '三種常見情況：都是新增（都留）、同一行不同意思（去問對方）、別人改了規則（照新版改）'
+  ]
+},
+{
+  id: 'pipe', nav: '管線：grep、sort、uniq',
+  ref: '第二堂 關卡 1、2',
+  title: '管線 |：把好幾個小指令接成一條生產線',
+  lead: '每個指令只做一件小事，用 | 把前一個的輸出直接交給下一個，就能處理上萬行的 log。',
+  els: {
+    z1: { type: 'zone', t: 'app.log\n（三萬行）' }, z2: { type: 'zone', t: 'grep -o\n只留符合的部分' }, z3: { type: 'zone', t: 'sort\n相同的排在一起' },
+    z4: { type: 'zone', t: 'uniq -c\n合併並計數' }, z5: { type: 'zone', t: 'sort -rn\n由多到少' },
+    a: { type: 'code', t: '09:00 INFO GET /menu' }, b: { type: 'code', t: '09:12 ERROR [db] timeout' }, c: { type: 'code', t: '14:32 ERROR [checkout] …' },
+    d: { type: 'code', t: '14:40 WARN slow query' }, e: { type: 'code', t: '15:01 ERROR [db] timeout' }, f: { type: 'code', t: '15:20 ERROR [auth] …' },
+    g: { type: 'code', t: '16:05 ERROR [checkout] …' }, h: { type: 'code', t: '17:30 ERROR [db] timeout' },
+    rp: { type: 'card', c: 'commit', t: 'report.txt\n   3 ERROR [db]\n   2 ERROR [checkout]\n   1 ERROR [auth]' },
+    n1: { type: 'note' }
+  },
+  steps: [
+    { cmd: 'wc -l logs/2026-11-27/app.log', say: 'log 檔有上萬行，用眼睛看不完。這裡用 8 行代表整個檔案。我們想知道：<b>每一種 ERROR 各出現幾次</b>。',
+      set: { z1: { x: 85, y: 245, w: 150, h: 360 }, z2: { x: 245, y: 245, w: 150, h: 360 }, z3: { x: 405, y: 245, w: 150, h: 360 }, z4: { x: 565, y: 245, w: 150, h: 360 }, z5: { x: 725, y: 245, w: 150, h: 360 },
+             a: { x: 85, y: 125, w: 140 }, b: { x: 85, y: 160, w: 140 }, c: { x: 85, y: 195, w: 140 }, d: { x: 85, y: 230, w: 140 },
+             e: { x: 85, y: 265, w: 140 }, f: { x: 85, y: 300, w: 140 }, g: { x: 85, y: 335, w: 140 }, h: { x: 85, y: 370, w: 140 } } },
+    { cmd: 'grep -h -o "ERROR \\[[a-z]*\\]" logs/*/app.log', say: '<code>grep</code> 只留下有 ERROR 的行，INFO 和 WARN 被丟掉。加了 <code>-o</code> 只留<b>符合的那一段</b>，時間和後面的訊息都不要。',
+      set: { a: { o: 0 }, d: { o: 0 },
+             b: { x: 245, y: 140, t: 'ERROR [db]' }, c: { x: 245, y: 180, t: 'ERROR [checkout]' }, e: { x: 245, y: 220, t: 'ERROR [db]' },
+             f: { x: 245, y: 260, t: 'ERROR [auth]' }, g: { x: 245, y: 300, t: 'ERROR [checkout]' }, h: { x: 245, y: 340, t: 'ERROR [db]' } },
+      ln: { p1: { a: [158, 245], b: [172, 245], o: 1, arrow: 1, lab: '|' } } },
+    { cmd: '… | sort', say: '<code>|</code> 把上一步的結果直接交給 <code>sort</code>。排序之後，<b>相同的會排在一起</b>，這是下一步的前提。',
+      set: { f: { x: 405, y: 140 }, c: { x: 405, y: 180 }, g: { x: 405, y: 220 }, b: { x: 405, y: 260 }, e: { x: 405, y: 300 }, h: { x: 405, y: 340 } },
+      ln: { p2: { a: [318, 245], b: [332, 245], o: 1, arrow: 1, lab: '|' } } },
+    { cmd: '… | sort | uniq -c', say: '<code>uniq -c</code> 把<b>相鄰</b>的相同行合併成一行，前面加上次數。如果沒先 sort，分散的 db 就不會被合併在一起。',
+      set: { f: { x: 565, y: 160, t: '1 ERROR [auth]' }, c: { x: 565, y: 220, t: '2 ERROR [checkout]' }, g: { x: 565, y: 220, o: 0 },
+             b: { x: 565, y: 280, t: '3 ERROR [db]' }, e: { x: 565, y: 280, o: 0 }, h: { x: 565, y: 280, o: 0 } },
+      ln: { p3: { a: [478, 245], b: [492, 245], o: 1, arrow: 1, lab: '|' } } },
+    { cmd: '… | sort | uniq -c | sort -rn', say: '<code>sort -rn</code>：<code>-n</code> 照數字排，<code>-r</code> 反過來（由大到小）。最多的排最上面。',
+      set: { b: { x: 725, y: 160 }, c: { x: 725, y: 220 }, f: { x: 725, y: 280 } },
+      ln: { p4: { a: [638, 245], b: [652, 245], o: 1, arrow: 1, lab: '|' } } },
+    { cmd: 'grep -h -o "ERROR \\[[a-z]*\\]" logs/*/app.log | sort | uniq -c | sort -rn > report.txt', say: '最後加上 <code>&gt; report.txt</code>，結果不印在畫面上，而是<b>存成檔案</b>。<code>&gt;</code> 會覆蓋原本的內容，<code>&gt;&gt;</code> 是加在檔案最後面。',
+      set: { b: { o: 0 }, c: { o: 0 }, f: { o: 0 }, rp: { x: 705, y: 220 }, n1: { x: 400, y: 435, t: '一步一步接：每接一段就按 Enter 看結果，確定對了再接下一段', c: '' } } }
+  ],
+  points: [
+    '<code>|</code>（管線）：把左邊指令的輸出，當成右邊指令的輸入',
+    '<code>grep</code> 撈出有某個字的行；<code>-o</code> 只留符合的部分、<code>-c</code> 只數數量',
+    '<code>uniq -c</code> 只合併相鄰的相同行，所以前面一定要先 <code>sort</code>',
+    '<code>&gt;</code> 存成檔案（覆蓋）；<code>&gt;&gt;</code> 加在檔案後面',
+    '複雜的管線一段一段接，每接一段先看結果'
+  ]
+},
+{
+  id: 'bisect', nav: 'bisect 二分搜尋',
+  ref: '第二堂 關卡 4',
+  title: 'git bisect：用二分搜尋抓出改壞的那一筆',
+  lead: '知道某個舊版本是好的、現在是壞的，中間有一堆 commit。每次測中間那一筆，一次砍掉一半。',
+  els: {
+    k0: { type: 'node', t: '0' }, k1: { type: 'node', t: '1' }, k2: { type: 'node', t: '2' }, k3: { type: 'node', t: '3' },
+    k4: { type: 'node', t: '4' }, k5: { type: 'node', t: '5' }, k6: { type: 'node', t: '6' }, k7: { type: 'node', t: '7' },
+    k8: { type: 'node', t: '8' }, k9: { type: 'node', t: '9' }, k10: { type: 'node', t: '10' }, k11: { type: 'node', t: '11' },
+    tg: { type: 'tag', c: 'plain', t: 'v1.0 好的' }, tb: { type: 'tag', t: 'main 壞的' }, th: { type: 'tag', c: 'head', t: '正在測試' },
+    n1: { type: 'note' }, n2: { type: 'note' }
+  },
+  steps: [
+    { cmd: 'bash test.sh   # ✗ 測試失敗', say: '<code>v1.0</code>（0 號）是好的，<code>main</code>（11 號）是壞的，中間有 10 筆 commit。<b>到底是哪一筆開始壞的？</b>一筆一筆測，最多要測 10 次。',
+      set: { k0: { x: 70, y: 220, c: 'good' }, k1: { x: 130, y: 220 }, k2: { x: 190, y: 220 }, k3: { x: 250, y: 220 }, k4: { x: 310, y: 220 }, k5: { x: 370, y: 220 },
+             k6: { x: 430, y: 220 }, k7: { x: 490, y: 220 }, k8: { x: 550, y: 220 }, k9: { x: 610, y: 220 }, k10: { x: 670, y: 220 }, k11: { x: 730, y: 220, c: 'bad' },
+             tg: { x: 70, y: 170 }, tb: { x: 730, y: 170 } } },
+    { cmd: 'git bisect start main v1.0', say: 'Git 先切到<b>正中間</b>的 5 號，讓你測試。',
+      set: { k5: { c: 'test' }, th: { x: 370, y: 285 } } },
+    { cmd: 'bash test.sh   # ✓ 通過\ngit bisect good', say: '5 號測試通過，代表 <b>0～5 號都是好的</b>（壞掉之後就不會自己變好），一次排除一半。',
+      set: { k1: { c: 'good' }, k2: { c: 'good' }, k3: { c: 'good' }, k4: { c: 'good' }, k5: { c: 'good' }, k8: { c: 'test' }, th: { x: 550 },
+             n1: { x: 400, y: 380, t: '剩下 6～11 號', c: '' } } },
+    { cmd: 'bash test.sh   # ✗ 失敗\ngit bisect bad', say: '再測剩下那段的中間：8 號壞了，代表 <b>8～11 號都是壞的</b>。兇手在 6、7、8 之中。',
+      set: { k8: { c: 'bad' }, k9: { c: 'bad' }, k10: { c: 'bad' }, k6: { c: 'test' }, th: { x: 430 }, n1: { t: '剩下 6～8 號' } } },
+    { cmd: 'bash test.sh   # ✓ 通過\ngit bisect good', say: '6 號通過。剩下 7 號沒測。',
+      set: { k6: { c: 'good' }, k7: { c: 'test' }, th: { x: 490 }, n1: { t: '剩下 7 號' } } },
+    { cmd: 'bash test.sh   # ✗ 失敗\ngit bisect bad', say: '7 號失敗，而 6 號是好的，所以 <b>7 號就是第一筆壞掉的 commit</b>。Git 會印出 <code>xxxxxxx is the first bad commit</code>，連作者、時間、訊息都一起列出來。',
+      set: { k7: { c: 'bad' }, th: { o: 0 }, n1: { t: '7 號 is the first bad commit', c: 'bad' } } },
+    { cmd: 'git bisect run bash test.sh', say: '上面每一步都要自己打 good、bad 很累。<code>git bisect run 測試指令</code> 會讓 Git <b>自己跑測試</b>：指令成功就當作 good、失敗就當作 bad，幾秒鐘就找到。',
+      set: { n2: { x: 400, y: 425, t: '10 筆只要測 4 次；1000 筆也只要測 10 次', c: 'ok' } } },
+    { cmd: 'git bisect reset', say: '找到之後<b>一定要 reset</b>：結束搜尋，回到你原本的分支。忘了 reset，你會一直停在某一筆舊的 commit 上。',
+      set: { n1: { t: 'reset：回到原本的分支', c: '' } } }
+  ],
+  points: [
+    '需要兩個點：一個確定好的（例如上一版的 tag）、一個確定壞的（通常是現在）',
+    '每次測中間那一筆，一次排除一半：N 筆只要測大約 log₂N 次',
+    '<code>git bisect good</code> / <code>bad</code> 手動回答；<code>git bisect run 指令</code> 自動測',
+    '工作區要乾淨才能 bisect，做到一半的先 <code>git stash</code>',
+    '結束一定要 <code>git bisect reset</code>'
+  ]
+},
+{
+  id: 'stash', nav: 'stash 暫存抽屜',
+  ref: '第二堂 關卡 4、7',
+  title: 'git stash：手上的工作先收進抽屜',
+  lead: '做到一半被叫去修 bug，但還不想 commit。把修改收進抽屜，工作區變乾淨，修完再拿回來。',
+  els: {
+    zw: { type: 'zone', t: '工作區' }, zd: { type: 'zone', t: '抽屜（stash）\n不屬於任何分支' },
+    wip: { type: 'card', c: 'mod', t: 'style.css\n深色模式做到一半' },
+    th: { type: 'tag', c: 'head', t: 'HEAD → feature/dark-mode' },
+    sl: { type: 'tag', c: 'ghost', t: 'stash@{0}' },
+    n1: { type: 'note' }
+  },
+  steps: [
+    { cmd: 'git status', say: '你在 feature/dark-mode 上，<code>style.css</code> 改到一半，還沒 commit。',
+      set: { zw: { x: 220, y: 220, w: 340, h: 260 }, zd: { x: 600, y: 220, w: 300, h: 260 }, wip: { x: 220, y: 210 }, th: { x: 220, y: 395 } } },
+    { cmd: 'git switch main   # 主管叫你先去修 bug', say: '直接切換分支，Git 會拒絕：<code>Your local changes would be overwritten</code>。因為 main 上的 style.css 不一樣，切過去會蓋掉你的修改。',
+      set: { n1: { x: 220, y: 290, t: '✗ 你的修改會被蓋掉，請先 commit 或 stash', c: 'bad' } } },
+    { cmd: 'git stash', say: '<code>git stash</code> 把還沒 commit 的修改<b>收進抽屜</b>。工作區變乾淨，可以自由切換分支了。抽屜裡的東西叫 <code>stash@{0}</code>，<code>git stash list</code> 看得到。',
+      set: { wip: { x: 600, y: 210 }, sl: { x: 600, y: 280 }, n1: { t: '✓ 工作區乾淨了', c: 'ok' } } },
+    { cmd: 'git switch main\ngit switch -c hotfix/...\n# ……修 bug、上線……', say: '去 main 開 hotfix 分支修 bug。抽屜<b>不屬於任何分支</b>，所以不管你切到哪裡，它都安全地放著。',
+      set: { th: { t: 'HEAD → hotfix/tax-and-layout' }, n1: { t: '修 bug 中……抽屜不受影響', c: '' } } },
+    { cmd: 'git switch feature/dark-mode', say: '修完了，回到你原本的分支。',
+      set: { th: { t: 'HEAD → feature/dark-mode' }, n1: { o: 0 } } },
+    { cmd: 'git stash pop', say: '<code>git stash pop</code> 把抽屜裡的東西<b>拿回工作區</b>，並從抽屜刪掉。做到一半的深色模式回來了，就像沒離開過。',
+      set: { wip: { x: 220, y: 210 }, sl: { o: 0 }, n1: { o: 1, x: 220, y: 290, t: '✓ 做到一半的工作回來了', c: 'ok' } } },
+    { cmd: '', say: '<b>stash 和 commit 差在哪？</b>commit 會永久留在分支的歷史裡；stash 只是暫時收起來，不會出現在 <code>git log</code>。stash 適合「幾分鐘到幾小時內就會拿回來」的情況，放太久容易忘記。',
+      set: { n1: { t: 'stash 是暫時的；要長期保存就 commit', c: '' } } }
+  ],
+  points: [
+    '<code>git stash</code>：把還沒 commit 的修改收進抽屜，工作區變乾淨',
+    '<code>git stash pop</code>：拿回來並從抽屜刪掉；<code>git stash list</code>：看抽屜裡有什麼',
+    '抽屜不屬於任何分支，切換分支不受影響',
+    '工作區不乾淨時，切換分支或 bisect 都可能被擋住，這時就用 stash',
+    '暫時收起來用 stash；要長期保存就 commit'
+  ]
+},
+{
+  id: 'revert', nav: 'revert 撤銷',
+  ref: '第二堂 關卡 5',
+  title: 'git revert：加一筆「反過來」的 commit 來撤銷',
+  lead: '改壞的那一筆已經在歷史裡，後面還有別人的 commit。不能把它挖掉，而是加一筆新的把它抵銷。',
+  els: {
+    c1: { type: 'node', t: 'C1' }, c2: { type: 'node', t: 'C2' }, x: { type: 'node', c: 'bad', t: 'X' }, c4: { type: 'node', t: 'C4' }, c5: { type: 'node', t: 'C5' },
+    r: { type: 'node', c: 'squash', t: 'X⁻¹' },
+    tm: { type: 'tag', t: 'main' },
+    dx: { type: 'code', c: 'mark', t: '0.05 → 5' }, dr: { type: 'code', c: 'add', t: '5 → 0.05' },
+    n1: { type: 'note' }, n2: { type: 'note' }
+  },
+  steps: [
+    { cmd: 'git log --oneline', say: 'X 把稅率從 0.05 改成 5，但它後面已經有同事的 C4、C5，而且都已經上線了。',
+      set: { c1: { x: 100, y: 200 }, c2: { x: 220, y: 200 }, x: { x: 340, y: 200 }, c4: { x: 460, y: 200 }, c5: { x: 580, y: 200 }, tm: { x: 580, y: 150 }, dx: { x: 340, y: 260 } },
+      ln: { a: { a: [118, 200], b: [202, 200], o: 1, c: 'main' }, b: { a: [238, 200], b: [322, 200], o: 1, c: 'main' }, c: { a: [358, 200], b: [442, 200], o: 1, c: 'main' }, d: { a: [478, 200], b: [562, 200], o: 1, c: 'main' } } },
+    { cmd: 'git reset --hard C2   # ✗ 不要這樣做', say: '<b>錯誤示範</b>：把 main 倒回 C2。X 是不見了，但 <b>C4、C5 也一起不見</b>。如果已經 push，還得 <code>push -f</code> 改寫歷史，其他人的分支全部會亂掉。',
+      set: { c4: { c: 'ghost' }, c5: { c: 'ghost' }, x: { c: 'ghost' }, tm: { x: 220 }, n1: { x: 400, y: 340, t: '✗ 連 C4、C5 都不見了，還要改寫歷史', c: 'bad' } } },
+    { cmd: '', say: '倒回剛剛的狀態，換正確的做法。',
+      set: { c4: { c: '' }, c5: { c: '' }, x: { c: 'bad' }, tm: { x: 580 }, n1: { o: 0 } } },
+    { cmd: 'git revert X', say: '<code>git revert X</code> 會<b>新增一筆 commit</b>，內容是 X 的<b>反向</b>：X 把 0.05 改成 5，這一筆就把 5 改回 0.05。main 往前移到這筆新的。',
+      set: { r: { x: 700, y: 200 }, tm: { x: 700 }, dr: { x: 700, y: 260 } },
+      ln: { e: { a: [598, 200], b: [682, 200], o: 1, c: 'main' } } },
+    { cmd: 'git log --oneline', say: '結果：程式碼回到正確的狀態，<b>C4、C5 都還在</b>，X 也還留在歷史裡，旁邊多了一筆 <code>Revert "..."</code> 清楚寫著撤銷了誰。沒有改寫歷史，大家 pull 一下就好。',
+      set: { n1: { o: 1, x: 400, y: 340, t: '✓ 歷史完整、別人的 commit 都在、看得出撤銷了哪一筆', c: 'ok' } } },
+    { cmd: '', say: '<b>三種做法比一比</b>：手動改回來，容易漏改，也看不出是在修哪一筆；<code>reset</code> 會改寫歷史，只能用在還沒 push 的 commit；<code>revert</code> 最安全，已經上線、已經 push 的 commit 都用它。',
+      set: { n2: { x: 400, y: 395, t: '已經 push 的 → revert　還沒 push 的 → 才考慮 reset', c: '' } } }
+  ],
+  points: [
+    '<code>git revert 編號</code>：新增一筆反向的 commit，把那一筆的修改抵銷',
+    '不改寫歷史：別人的 commit 都在，大家不用 force push',
+    '一筆 commit 改了好幾個地方，revert 會全部撤銷，比手動改回來可靠',
+    '<code>git reset --hard</code> 會丟掉後面的 commit，已經 push 的不要用',
+    '<code>--no-edit</code>：直接用預設的 Revert 訊息，不跳出編輯器'
   ]
 }
 ];
